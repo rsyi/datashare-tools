@@ -1,0 +1,40 @@
+# -----------------------------------------------------------------
+# This is the one file you need to edit.
+#
+# Replace YOUR_DATABASE and YOUR_SCHEMA with the database and schema
+# where the Aampe shared tables appear in your warehouse.
+#
+# Examples:
+#   BigQuery:    database: your-gcp-project   schema: aampe_share
+#   Snowflake:   database: AAMPE_SHARE        schema: PUBLIC
+#   Databricks:  database: aampe_catalog       schema: aampe_share
+# -----------------------------------------------------------------
+
+version: 2
+
+sources:
+  - name: aampe
+    database: YOUR_DATABASE
+    schema: YOUR_SCHEMA
+
+    tables:
+      - name: AAMPE_MESSAGE_EVENTS
+        description: >
+          One row per message sent by Aampe. Contains copy assignment arrays,
+          timing decisions, reward signals, and message content.
+
+      - name: AAMPE_MESSAGE_ATTEMPTS
+        description: >
+          One row per message attempt, including failed deliveries.
+          Use delivery_status to filter successes from failures.
+
+      - name: AAMPE_CONTACT_PROFILES
+        description: >
+          One row per contact. Contains propensity score arrays for offerings,
+          value propositions, tone, timing, and channel. Propensities within
+          each label set sum to 1.0.
+
+      - name: AAMPE_CONTACT_EVENTS_PARTIAL
+        description: >
+          One row per contact event. Events carry an aampe_* prefix in
+          event_name and optional JSON metadata.

@@ -1,0 +1,81 @@
+name: aampe_message_events
+description: >
+  One row per message sent. Includes channel, messaging type (automated vs
+  controlled), reward metrics, copy assignment details, and timing metadata.
+table: AAMPE_MESSAGE_EVENTS
+
+entities:
+  - name: message
+    type: primary
+    sql: ${TABLE}.aampe_message_id
+  - name: contact
+    type: foreign
+    sql: ${TABLE}.contact_id
+
+dimensions:
+  - name: aampe_message_id
+    type: string
+    sql: ${TABLE}.aampe_message_id
+    primary_key: true
+    description: Unique identifier for a message event
+
+  - name: contact_id
+    type: string
+    sql: ${TABLE}.contact_id
+    description: Identifier for the contact who received the message
+
+  - name: channel
+    type: string
+    sql: ${TABLE}.channel
+    description: Delivery channel (e.g. push, email, sms)
+
+  - name: messaging_type
+    type: string
+    sql: ${TABLE}.messaging_type
+    description: >
+      "automated" for agent-decided messages; "controlled" for scheduled blasts
+
+  - name: message_formula_name
+    type: string
+    sql: ${TABLE}.message_formula_name
+    description: Name of the message formula used to generate this message
+
+  - name: trigger_name
+    type: string
+    sql: ${TABLE}.trigger_name
+    description: Name of the trigger that initiated the message
+
+  - name: message_date
+    type: date
+    sql: ${TABLE}.message_date
+    description: Date the message was sent
+
+  - name: message_timestamp
+    type: timestamp
+    sql: ${TABLE}.message_timestamp
+    description: Timestamp when the message was sent
+
+measures:
+  - name: message_count
+    type: count
+    description: Total number of messages
+
+  - name: avg_reward_delta
+    type: avg
+    sql: ${TABLE}.reward_delta
+    description: Average reward lift (actual reward minus baseline)
+
+  - name: avg_reward_baseline
+    type: avg
+    sql: ${TABLE}.reward_baseline
+    description: Average expected reward baseline
+
+  - name: total_reward_delta
+    type: sum
+    sql: ${TABLE}.reward_delta
+    description: Sum of reward lift across messages
+
+  - name: avg_diversity_score
+    type: avg
+    sql: ${TABLE}.message_diversity_score
+    description: Average message diversity score

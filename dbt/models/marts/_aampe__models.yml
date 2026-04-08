@@ -1,0 +1,156 @@
+version: 2
+
+models:
+  - name: aampe__daily_message_summary
+    description: >
+      Daily message counts and reward aggregates grouped by date, channel,
+      formula, and messaging type.
+    columns:
+      - name: message_date
+        description: Date of the messages.
+      - name: channel
+        description: Channel name.
+      - name: message_formula_name
+        description: Formula name.
+      - name: messaging_type
+        description: '"automated" (agent-decided) or "controlled" (scheduled blast).'
+      - name: message_count
+        description: Number of messages sent.
+      - name: avg_reward_delta
+        description: Average incremental reward gain across messages.
+      - name: avg_reward_baseline
+        description: Average expected reward at send time.
+      - name: avg_diversity_score
+        description: Average message diversity score.
+
+  - name: aampe__reward_summary
+    description: >
+      Reward lift aggregated by label decision and channel. Joins message events
+      with flattened label decisions to measure which labels drive reward.
+    columns:
+      - name: action_set
+        description: Label set (e.g., "offering", "tone").
+      - name: action_name
+        description: Specific label name chosen.
+      - name: channel
+        description: Channel name.
+      - name: message_count
+        description: Number of messages with this label and channel combination.
+      - name: avg_posterior_mean
+        description: Average posterior mean (the probability field) across messages. Higher = agent is more confident the label works.
+      - name: avg_concentration
+        description: Average concentration (the aggregated_signal field) across messages. Higher = more accumulated signal.
+      - name: avg_reward_delta
+        description: Average incremental reward gain.
+      - name: total_reward_delta
+        description: Sum of incremental reward gains.
+
+  - name: aampe__contact_primary_labels
+    description: >
+      One row per contact per label type. Identifies each contact's top-propensity
+      label and flags whether it is dominant (propensity exceeds 1.5x the uniform
+      baseline). Useful for segmentation and understanding agent convergence.
+    columns:
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: label_type
+        description: >
+          Propensity category: "offering", "value_proposition", "tone",
+          "timing", or "channel".
+      - name: primary_label_name
+        description: The label with the highest propensity for this contact and label type.
+      - name: primary_label_propensity
+        description: Propensity score of the primary label.
+      - name: num_options
+        description: Number of labels available in this label type.
+      - name: uniform_baseline
+        description: 1 / num_options. The propensity each label would have if the agent had no preference.
+      - name: is_dominant
+        description: >
+          True when the primary label's propensity exceeds 1.5x the uniform
+          baseline, indicating the agent has converged on a clear favorite.
+          False means the agent's preferences are still relatively spread out.
+
+  - name: aampe__engagement_funnel
+    description: >
+      One row per delivered message with post-message event metrics. Joins
+      message events with contact events within a 24-hour window to measure
+      whether a message drove downstream activity.
+    columns:
+      - name: aampe_message_id
+        description: Unique message identifier.
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: message_timestamp
+        description: When the message was sent.
+      - name: message_date
+        description: Date of message_timestamp.
+      - name: channel
+        description: Channel name.
+      - name: messaging_type
+        description: '"automated" or "controlled".'
+      - name: message_formula_name
+        description: Formula name.
+      - name: reward_delta
+        description: Incremental reward lift for this message.
+      - name: events_within_24h
+        description: Number of contact events within 24 hours after the message. 0 if none.
+      - name: distinct_event_types
+        description: Number of distinct event types within the 24-hour window. 0 if none.
+      - name: hours_to_first_event
+        description: Hours from message send to the first post-message event. Null if no events.
+      - name: had_post_message_event
+        description: True if at least one contact event occurred within 24 hours of the message.
+
+  - name: aampe__delivery_funnel
+    description: >
+      One row per message attempt joined with delivery outcome and reward data.
+      Combines message attempts with message events to track the full
+      attempt to delivery to reward pipeline.
+    columns:
+      - name: aampe_message_id
+        description: Unique message identifier.
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: attempt_timestamp
+        description: When the message was queued.
+      - name: message_date
+        description: Date of the attempt.
+      - name: channel
+        description: Channel name.
+      - name: message_formula_name
+        description: Formula name.
+      - name: delivery_status
+        description: '"Delivered" or "Failed".'
+      - name: is_delivered
+        description: True if the message was delivered.
+      - name: delivered_timestamp
+        description: When the message was delivered. Null if delivery failed.
+      - name: reward_baseline
+        description: Expected reward at send time. Null if delivery failed.
+      - name: reward_delta
+        description: Incremental reward lift. Null if delivery failed.
+      - name: messaging_type
+        description: '"automated" or "controlled". Null if delivery failed.'
+      - name: message_diversity_score
+        description: Diversity score. Null if delivery failed.
+
+  - name: aampe__user_last_touched
+    description: >
+      One row per contact showing the last message sent, last event observed,
+      and total counts. Combines message events with contact events.
+    columns:
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: last_message_timestamp
+        description: Timestamp of the most recent message sent to this contact.
+      - name: last_message_channel
+        description: Channel of the most recent message.
+      - name: last_event_timestamp
+        description: Timestamp of the most recent contact event.
+      - name: last_event_name
+        description: Name of the most recent contact event.
+      - name: message_count
+        description: Total messages sent to this contact.
+      - name: event_count
+        description: Total events recorded for this contact.

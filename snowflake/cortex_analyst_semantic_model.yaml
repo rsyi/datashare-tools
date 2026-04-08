@@ -1,0 +1,235 @@
+name: aampe_datashare
+description: Semantic model for Aampe data share tables. Enables natural language queries over message performance, contact propensities, and delivery analytics.
+
+tables:
+  - name: AAMPE_MESSAGE_EVENTS
+    description: One row per delivered message. Primary table for message performance and reward analysis.
+    base_table:
+      database: YOUR_DATABASE
+      schema: YOUR_SCHEMA
+      table: AAMPE_MESSAGE_EVENTS
+    columns:
+      - name: AAMPE_MESSAGE_ID
+        description: Unique message identifier (primary key).
+        data_type: VARCHAR
+        is_primary_key: true
+      - name: PROVIDER_MESSAGE_ID
+        description: ID from the messaging provider (Braze, Iterable, etc.).
+        data_type: VARCHAR
+      - name: CONTACT_ID
+        description: Unique contact identifier.
+        data_type: VARCHAR
+      - name: MESSAGE_TIMESTAMP
+        description: When the message was sent.
+        data_type: TIMESTAMP_NTZ
+      - name: RECEIVED_TIMESTAMP
+        description: When delivery was confirmed by the provider.
+        data_type: TIMESTAMP_NTZ
+      - name: MESSAGE_TIMEZONE
+        description: Contact's timezone at send time.
+        data_type: VARCHAR
+      - name: MESSAGE_DATE
+        description: Date of the message (partition key).
+        data_type: DATE
+      - name: MESSAGE_FORMULA_ID
+        description: Numeric ID of the message formula.
+        data_type: NUMBER
+      - name: MESSAGE_FORMULA_NAME
+        description: Human-readable name of the message formula.
+        data_type: VARCHAR
+      - name: MESSAGE_DIVERSITY_SCORE
+        description: How different this message is from recent same-label messages. Higher is more diverse.
+        data_type: FLOAT
+      - name: REWARD_BASELINE
+        description: Expected reward without the message (signal_before).
+        data_type: FLOAT
+      - name: REWARD_DELTA
+        description: Incremental reward lift (signal_after minus signal_before). Positive means the message outperformed expectations.
+        data_type: FLOAT
+      - name: CHANNEL_ASSIGNMENT_ID
+        description: Decision ID for channel selection.
+        data_type: VARCHAR
+      - name: CHANNEL
+        description: Communication channel (push, email, sms, etc.).
+        data_type: VARCHAR
+      - name: TIMING_ASSIGNMENT_ID
+        description: Decision ID for timing selection.
+        data_type: VARCHAR
+      - name: TRIGGER_ID
+        description: Trigger identifier.
+        data_type: VARCHAR
+      - name: TRIGGER_NAME
+        description: Human-readable trigger name, or "no trigger".
+        data_type: VARCHAR
+      - name: MESSAGING_TYPE
+        description: "automated" (agent-optimized) or "controlled" (scheduled blast).
+        data_type: VARCHAR
+      - name: COPY_ASSIGNMENT_ID
+        description: Decision ID for copy element selection.
+        data_type: VARCHAR
+      - name: MESSAGE_TO
+        description: Delivery-to address.
+        data_type: VARCHAR
+      - name: MESSAGE_FROM
+        description: Delivery-from address.
+        data_type: VARCHAR
+      - name: CLICK_ACTION
+        description: Click deeplink URL.
+        data_type: VARCHAR
+      - name: IMAGE_URL
+        description: Image URL when present.
+        data_type: VARCHAR
+    time_dimensions:
+      - name: MESSAGE_DATE
+        description: Date the message was sent. Use for time-series analysis.
+        data_type: DATE
+    measures:
+      - name: MESSAGE_COUNT
+        description: Total number of messages.
+        expr: COUNT(*)
+        data_type: NUMBER
+      - name: AVG_REWARD_DELTA
+        description: Average incremental reward lift per message.
+        expr: AVG(REWARD_DELTA)
+        data_type: FLOAT
+      - name: TOTAL_REWARD_DELTA
+        description: Sum of all incremental reward lift.
+        expr: SUM(REWARD_DELTA)
+        data_type: FLOAT
+      - name: AVG_REWARD_BASELINE
+        description: Average expected reward baseline.
+        expr: AVG(REWARD_BASELINE)
+        data_type: FLOAT
+      - name: AVG_DIVERSITY_SCORE
+        description: Average message diversity score.
+        expr: AVG(MESSAGE_DIVERSITY_SCORE)
+        data_type: FLOAT
+      - name: UNIQUE_CONTACTS
+        description: Count of distinct contacts who received messages.
+        expr: COUNT(DISTINCT CONTACT_ID)
+        data_type: NUMBER
+
+  - name: AAMPE_MESSAGE_ATTEMPTS
+    description: One row per queued message, including failed deliveries. Use for delivery rate analysis.
+    base_table:
+      database: YOUR_DATABASE
+      schema: YOUR_SCHEMA
+      table: AAMPE_MESSAGE_ATTEMPTS
+    columns:
+      - name: AAMPE_MESSAGE_ID
+        description: Unique message identifier.
+        data_type: VARCHAR
+      - name: PROVIDER_MESSAGE_ID
+        description: ID from the messaging provider.
+        data_type: VARCHAR
+      - name: CONTACT_ID
+        description: Unique contact identifier.
+        data_type: VARCHAR
+      - name: MESSAGE_TIMESTAMP
+        description: When the message was queued.
+        data_type: TIMESTAMP_NTZ
+      - name: MESSAGE_DATE
+        description: Date the message was queued.
+        data_type: DATE
+      - name: MESSAGE_TIMEZONE
+        description: Contact's timezone.
+        data_type: VARCHAR
+      - name: CHANNEL
+        description: Communication channel.
+        data_type: VARCHAR
+      - name: MESSAGE_FORMULA_ID
+        description: Numeric formula ID.
+        data_type: NUMBER
+      - name: MESSAGE_FORMULA_NAME
+        description: Formula name.
+        data_type: VARCHAR
+      - name: TRIGGER_ID
+        description: Trigger identifier.
+        data_type: VARCHAR
+      - name: COPY_ASSIGNMENT_ID
+        description: Copy decision ID.
+        data_type: VARCHAR
+      - name: DELIVERY_STATUS
+        description: '"Delivered" or "Failed".'
+        data_type: VARCHAR
+    time_dimensions:
+      - name: MESSAGE_DATE
+        description: Date the message was queued.
+        data_type: DATE
+    measures:
+      - name: ATTEMPT_COUNT
+        description: Total number of message attempts.
+        expr: COUNT(*)
+        data_type: NUMBER
+      - name: DELIVERED_COUNT
+        description: Number of successfully delivered messages.
+        expr: COUNT_IF(DELIVERY_STATUS = 'Delivered')
+        data_type: NUMBER
+      - name: FAILED_COUNT
+        description: Number of failed message deliveries.
+        expr: COUNT_IF(DELIVERY_STATUS = 'Failed')
+        data_type: NUMBER
+      - name: DELIVERY_RATE
+        description: Fraction of attempts that were delivered.
+        expr: COUNT_IF(DELIVERY_STATUS = 'Delivered') / NULLIF(COUNT(*), 0)
+        data_type: FLOAT
+
+  - name: AAMPE_CONTACT_PROFILES
+    description: One row per contact. Contains propensity score arrays across five label sets.
+    base_table:
+      database: YOUR_DATABASE
+      schema: YOUR_SCHEMA
+      table: AAMPE_CONTACT_PROFILES
+    columns:
+      - name: CONTACT_ID
+        description: Unique contact identifier (primary key).
+        data_type: VARCHAR
+        is_primary_key: true
+    measures:
+      - name: CONTACT_COUNT
+        description: Total number of contacts.
+        expr: COUNT(DISTINCT CONTACT_ID)
+        data_type: NUMBER
+
+  - name: AAMPE_CONTACT_EVENTS_PARTIAL
+    description: One row per Aampe-specific contact event (aampe_* prefix only).
+    base_table:
+      database: YOUR_DATABASE
+      schema: YOUR_SCHEMA
+      table: AAMPE_CONTACT_EVENTS_PARTIAL
+    columns:
+      - name: EVENT_INSTANCE_ID
+        description: Unique event identifier (primary key).
+        data_type: VARCHAR
+        is_primary_key: true
+      - name: EVENT_NAME
+        description: Event name (aampe_* prefix).
+        data_type: VARCHAR
+      - name: CONTACT_ID
+        description: Contact identifier.
+        data_type: VARCHAR
+      - name: EVENT_TIMESTAMP
+        description: When the event occurred.
+        data_type: TIMESTAMP_NTZ
+      - name: EVENT_DATE
+        description: Date of the event.
+        data_type: DATE
+      - name: TIMEZONE
+        description: Event timezone.
+        data_type: VARCHAR
+      - name: METADATA
+        description: JSON-encoded event metadata. Parse with PARSE_JSON(METADATA):key::TYPE.
+        data_type: VARCHAR
+    time_dimensions:
+      - name: EVENT_DATE
+        description: Date the event occurred.
+        data_type: DATE
+    measures:
+      - name: EVENT_COUNT
+        description: Total number of events.
+        expr: COUNT(*)
+        data_type: NUMBER
+      - name: UNIQUE_CONTACTS_WITH_EVENTS
+        description: Count of distinct contacts with events.
+        expr: COUNT(DISTINCT CONTACT_ID)
+        data_type: NUMBER

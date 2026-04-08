@@ -1,0 +1,23 @@
+name: weekly_channel_review
+description: >
+  Weekly message volume and reward performance by channel. Use this to
+  monitor channel-level trends in message delivery and reward lift.
+view: aampe_message_events
+
+dimensions:
+  - channel
+  - messaging_type
+
+time_dimension:
+  field: message_date
+  granularity: week
+
+measures:
+  - message_count
+  - avg_reward_delta
+  - total_reward_delta
+  - avg_diversity_score
+
+order_by:
+  - field: message_date
+    direction: desc

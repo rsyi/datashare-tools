@@ -1,0 +1,25 @@
+name: aampe_contact_profiles
+description: >
+  One row per contact. Contains propensity score arrays for offerings,
+  value propositions, tone, timing, and channel. Propensities within a
+  label set sum to 1.0. For label-level analysis, use the flattened
+  aampe_contact_propensities view instead.
+table: AAMPE_CONTACT_PROFILES
+
+entities:
+  - name: contact
+    type: primary
+    sql: ${TABLE}.contact_id
+
+dimensions:
+  - name: contact_id
+    type: string
+    sql: ${TABLE}.contact_id
+    primary_key: true
+    description: Unique identifier for a contact
+
+measures:
+  - name: contact_count
+    type: count_distinct
+    sql: ${TABLE}.contact_id
+    description: Count of distinct contacts

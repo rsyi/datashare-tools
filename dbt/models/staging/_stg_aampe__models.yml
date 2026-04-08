@@ -1,0 +1,142 @@
+version: 2
+
+models:
+  - name: stg_aampe__message_events
+    description: >
+      Staged message events with message_content and timing_label_assigned
+      structs flattened into scalar columns. One row per message sent.
+    columns:
+      - name: aampe_message_id
+        description: Primary key. Unique message identifier.
+      - name: provider_message_id
+        description: ID from the messaging provider. May be null.
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: message_timestamp
+        description: When the message was sent.
+      - name: received_timestamp
+        description: When the provider confirmed delivery.
+      - name: message_timezone
+        description: Contact timezone at send time.
+      - name: message_formula_id
+        description: Numeric formula ID.
+      - name: message_formula_name
+        description: Formula name.
+      - name: message_title
+        description: Message title, extracted from message_content struct.
+      - name: message_body
+        description: Message body, extracted from message_content struct.
+      - name: message_diversity_score
+        description: How different this message is from recent messages. Higher = more diverse.
+      - name: reward_baseline
+        description: Expected reward at send time (signal_before).
+      - name: reward_delta
+        description: Incremental reward gain (signal_after - signal_before).
+      - name: channel_assignment_id
+        description: Channel decision ID.
+      - name: channel
+        description: Channel name.
+      - name: timing_assignment_id
+        description: Timing decision ID.
+      - name: timing_label_set
+        description: Label set from the timing decision.
+      - name: timing_label_id
+        description: Label ID from the timing decision.
+      - name: timing_label_name
+        description: Label name from the timing decision.
+      - name: timing_score
+        description: Score from the timing decision.
+      - name: timing_assignment_type
+        description: Assignment type from the timing decision.
+      - name: trigger_id
+        description: Trigger identifier.
+      - name: trigger_name
+        description: Trigger name or "no trigger".
+      - name: messaging_type
+        description: '"automated" (agent-decided) or "controlled" (scheduled blast).'
+      - name: copy_assignment_id
+        description: Copy decision ID.
+      - name: copy_assignment
+        description: >
+          Raw array of label decisions. Each element contains probability
+          (posterior mean) and aggregated_signal (concentration) — the
+          mean-concentration parameterization of a Beta distribution.
+          Use stg_aampe__message_labels for the flattened version.
+      - name: tags
+        description: Formula/campaign tags array.
+      - name: message_to
+        description: Delivery-to address.
+      - name: message_from
+        description: Delivery-from address.
+      - name: message_date
+        description: Date of message_timestamp.
+      - name: click_action
+        description: Click action (e.g., deeplink URL).
+      - name: image_url
+        description: Image URL.
+
+  - name: stg_aampe__message_labels
+    description: >
+      One row per message per label decision. Flattens the copy_assignment array
+      from AAMPE_MESSAGE_EVENTS, exposing the posterior mean and concentration
+      from the Beta distribution's mean-concentration parameterization.
+    columns:
+      - name: aampe_message_id
+        description: Unique message identifier.
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: message_date
+        description: Date of message_timestamp.
+      - name: action_set_family
+        description: Always "copy" for content decisions.
+      - name: action_set
+        description: Label set (e.g., "offering", "tone", "value_proposition").
+      - name: action_name
+        description: Specific label name chosen.
+      - name: posterior_mean
+        description: >
+          Agent's estimated success rate for this label-contact pair at decision
+          time. This is the probability field from copy_assignment, which is
+          alpha / (alpha + beta) in the underlying Beta distribution.
+      - name: concentration
+        description: >
+          Total accumulated signal (alpha + beta). Higher values mean the agent
+          has more data and the posterior_mean is more certain.
+
+  - name: stg_aampe__contact_propensities
+    description: >
+      One row per contact per label type per label. Unions all five propensity
+      arrays from AAMPE_CONTACT_PROFILES into a single long-format table.
+    columns:
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: label_type
+        description: >
+          Propensity category: "offering", "value_proposition", "tone",
+          "timing", or "channel".
+      - name: label_name
+        description: Label or channel name.
+      - name: label_id
+        description: >
+          Numeric label ID. Present for offering, value_proposition, and tone.
+          Null for timing and channel.
+      - name: propensity
+        description: Propensity score. Scores within each label_type per contact sum to 1.0.
+
+  - name: stg_aampe__contact_profiles
+    description: >
+      Clean pass-through of AAMPE_CONTACT_PROFILES. One row per contact with
+      raw propensity arrays preserved for direct access or joins.
+    columns:
+      - name: contact_id
+        description: Unique contact identifier.
+      - name: propensities_offering
+        description: Propensity scores for each offering label. Scores sum to 1.0.
+      - name: propensities_value_proposition
+        description: Propensity scores for each value proposition label. Scores sum to 1.0.
+      - name: propensities_tone
+        description: Propensity scores for each tone label. Scores sum to 1.0.
+      - name: propensities_timeframe
+        description: Propensity scores for each timing window. Scores sum to 1.0.
+      - name: propensities_channel
+        description: Propensity scores for each channel. Scores sum to 1.0.

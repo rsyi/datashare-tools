@@ -1,0 +1,86 @@
+# Aampe Data Share Tools
+
+> Semantic layer definitions, dbt models, SQL recipes, and agent context for Aampe's shared data tables. Customers receive data via Snowflake, BigQuery, or Databricks.
+
+## Tables
+
+### AAMPE_CONTACT_PROFILES
+One row per contact. Propensity distributions over labels.
+- contact_id: STRING (PK)
+- propensities_offering: ARRAY<STRUCT<label_name STRING, label_id INT64, probability FLOAT64>>
+- propensities_value_proposition: ARRAY<STRUCT<label_name STRING, label_id INT64, probability FLOAT64>>
+- propensities_tone: ARRAY<STRUCT<label_name STRING, label_id INT64, probability FLOAT64>>
+- propensities_timeframe: ARRAY<STRUCT<label_name STRING, probability FLOAT64>>
+- propensities_channel: ARRAY<STRUCT<channel_name STRING, probability FLOAT64>>
+Probabilities within each array sum to 1.0.
+
+### AAMPE_MESSAGE_EVENTS
+One row per delivered message. Primary table for performance analysis.
+- aampe_message_id: STRING (PK)
+- provider_message_id: STRING
+- contact_id: STRING
+- message_timestamp: TIMESTAMP
+- received_timestamp: TIMESTAMP
+- message_timezone: STRING
+- message_date: DATE
+- message_formula_id: INT64
+- message_formula_name: STRING
+- message_content: STRUCT<title STRING, body STRING>
+- message_diversity_score: FLOAT64
+- reward_baseline: FLOAT64 (expected reward without message)
+- reward_delta: FLOAT64 (signal_after - signal_before)
+- channel_assignment_id: STRING
+- channel: STRING
+- timing_assignment_id: STRING
+- timing_label_assigned: STRUCT<label_set STRING, label_id STRING, label_name STRING, score FLOAT64, assignment_type STRING>
+- trigger_id: STRING
+- trigger_name: STRING
+- messaging_type: STRING ("automated" | "controlled")
+- copy_assignment_id: STRING
+- copy_assignment: ARRAY<STRUCT<action_set_family STRING, action_set STRING, action_name STRING, probability FLOAT64, aggregated_signal FLOAT64>>
+- tags: ARRAY<STRING>
+- message_to: STRING
+- message_from: STRING
+- click_action: STRING
+- image_url: STRING
+
+### AAMPE_MESSAGE_ATTEMPTS
+One row per queued message (includes failures).
+- aampe_message_id: STRING
+- provider_message_id: STRING
+- contact_id: STRING
+- message_timestamp: TIMESTAMP
+- message_date: DATE
+- message_timezone: STRING
+- channel: STRING
+- message_formula_id: INT64
+- message_formula_name: STRING
+- trigger_id: STRING
+- copy_assignment_id: STRING
+- message_content: STRUCT<title STRING, body STRING>
+- tags: ARRAY<STRING>
+- delivery_status: STRING ("Delivered" | "Failed")
+
+### AAMPE_CONTACT_EVENTS_PARTIAL
+One row per Aampe-specific contact event.
+- event_instance_id: STRING (PK)
+- event_name: STRING (aampe_* prefix)
+- contact_id: STRING
+- event_timestamp: TIMESTAMP
+- event_date: DATE
+- timezone: STRING
+- metadata: STRING (JSON)
+
+## Key Concepts
+
+- copy_assignment uses mean-concentration Beta parameterization: probability = posterior mean (α/(α+β)), aggregated_signal = concentration (α+β). probability IS the posterior mean — no computation needed. Decision-time snapshots.
+- reward_delta = signal_after - signal_before. Positive = message outperformed expectations.
+- messaging_type: "automated" = agent-optimized, "controlled" = scheduled blast. Filter by messaging_type for fair comparisons.
+- Propensities sum to 1.0 within each label set. Higher = agent estimates better outcomes.
+- message_diversity_score: higher = more different from recent same-label messages.
+
+## UNNEST Patterns
+
+BigQuery: FROM table, UNNEST(array_col) AS elem
+Snowflake: FROM table, LATERAL FLATTEN(input => table.ARRAY_COL) AS elem -- elem.value:field::TYPE
+Databricks: FROM table LATERAL VIEW EXPLODE(table.array_col) AS elem

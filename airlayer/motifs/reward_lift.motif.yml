@@ -1,0 +1,25 @@
+name: reward_lift
+description: >
+  Analyze reward lift by label dimensions. Joins message labels with message
+  events to compare posterior confidence with actual reward outcomes for
+  agent-decided (automated) messages.
+view: aampe_message_labels
+
+join:
+  - view: aampe_message_events
+    on: aampe_message_id
+
+dimensions:
+  - action_set
+  - action_name
+  - channel
+
+measures:
+  - avg_posterior_mean
+  - avg_reward_delta
+  - message_count
+
+filters:
+  - field: messaging_type
+    operator: equals
+    value: automated
