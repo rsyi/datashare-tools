@@ -1,0 +1,4 @@
+name: aampe
+type: duckdb
+options:
+  filename: ":memory:"
