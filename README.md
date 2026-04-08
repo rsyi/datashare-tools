@@ -7,12 +7,13 @@ Ready-to-use models, queries, and semantic layers for Aampe's shared data tables
 | What | Where | What it does |
 |---|---|---|
 | **dbt package** | [`dbt/`](dbt/) | Staging models flatten nested structs (copy assignments, propensities, timing). Mart models aggregate reward lift, daily summaries, contact-level views, and label convergence. Cross-dialect macros handle BigQuery/Snowflake/Databricks differences. |
-| **SQL cookbook** | [`cookbook/`](cookbook/) | 11 copy-pasteable recipes: propensity ranking, reward trends, channel comparison, agent vs. controlled analysis, diversity, timing, label convergence, label trends, co-occurrence, messaging cadence, and learning velocity. |
+| **SQL cookbook** | [`cookbook/`](cookbook/) | 12 copy-pasteable recipes: propensity ranking, reward trends, channel comparison, agent vs. controlled analysis, diversity, timing, label convergence, label trends, co-occurrence, messaging cadence, learning velocity, and event attribution. |
 | **Semantic layer** | [`airlayer/`](airlayer/) | Airlayer view definitions with dimensions and measures for message events, labels, contact profiles, and propensities. Includes a reward lift motif and a weekly channel review query. |
 | **Schema & domain docs** | [`docs/`](docs/) | Field-level schema reference, domain concepts (agents, labels, Beta posteriors, reward functions), and FAQ. |
 | **Agent context** | [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt) | Schema and domain knowledge formatted for AI coding agents (Claude Code, Cursor, Copilot, etc.). |
 | **Hex guides** | [`hex/guides/`](hex/guides/) | Schema guide, query patterns, and domain glossary for Hex Context Studio. |
 | **Snowflake Cortex** | [`snowflake/`](snowflake/) | Cortex Analyst semantic model and sample natural-language questions. |
+| **Sample data** | [`sample_data/`](sample_data/) | Synthetic parquet files from a fictional food delivery app (FeastFleet). Load into DuckDB or pandas to explore without warehouse credentials. |
 
 ## Quick start
 
