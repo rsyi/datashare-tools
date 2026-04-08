@@ -1,0 +1,11 @@
+title: "B-Tangs Sauce Co — Aampe Data Share"
+
+appearance:
+  default: system
+  switcher: true
+
+plugins:
+  components:
+    "@evidence-dev/core-components": {}
+  datasources:
+    "@evidence-dev/duckdb": {}

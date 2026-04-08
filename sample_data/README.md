@@ -1,8 +1,8 @@
-# Sample Data: B-Tangs
+# Sample Data: B-Tangs BBQ
 
-Synthetic data from a fictional online sauce company called **B-Tangs**, which uses Aampe to personalize its customer touchpoints. Use this to explore the data share schema, test cookbook queries, and build dashboards without needing warehouse credentials.
+Synthetic data from a fictional online sauce company called **B-Tangs BBQ**, which uses Aampe to personalize its customer touchpoints. Use this to explore the data share schema, test cookbook queries, and build dashboards without needing warehouse credentials.
 
-## About B-Tangs
+## About B-Tangs BBQ
 
 B-Tangs sells 38 varieties of organic bbq and hot sauce, entirely online. Every bottle is small-batch pressed at the time of ordering, with free delivery on all orders. Aampe sits on top as a personalization layer, deciding **what** to message each customer, **when** to send it, and **which channel** (push, email, or SMS) to use.
 
