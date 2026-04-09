@@ -3,3 +3,7 @@ project:
   description: Semantic layer for Aampe data share tables
   default_database: YOUR_PROJECT  # Replace with your BigQuery project / Snowflake database
   default_schema: YOUR_DATASET    # Replace with your BigQuery dataset / Snowflake schema
+
+databases:
+  - name: default
+    type: snowflake

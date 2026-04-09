@@ -1,0 +1,9 @@
+name: channel_contribution
+description: >
+  Show each channel's share of total message volume.
+  Useful for understanding the channel mix.
+measures:
+  - aampe_message_events.message_count
+dimensions:
+  - aampe_message_events.channel
+motif: contribution

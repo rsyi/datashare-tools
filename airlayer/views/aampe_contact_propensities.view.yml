@@ -8,33 +8,33 @@ table: stg_aampe__contact_propensities
 entities:
   - name: contact
     type: foreign
-    sql: ${TABLE}.contact_id
+    key: contact_id
 
 dimensions:
   - name: contact_id
     type: string
-    sql: ${TABLE}.contact_id
+    expr: contact_id
     description: Unique identifier for a contact
 
   - name: label_type
     type: string
-    sql: ${TABLE}.label_type
+    expr: label_type
     description: >
       Category of propensity (e.g. offering, value_proposition, tone,
       timeframe, channel)
 
   - name: label_name
     type: string
-    sql: ${TABLE}.label_name
+    expr: label_name
     description: Specific label within the label type
 
 measures:
   - name: avg_propensity
-    type: avg
-    sql: ${TABLE}.propensity
+    type: average
+    expr: propensity
     description: Average propensity score across contacts and labels
 
   - name: contact_count
     type: count_distinct
-    sql: ${TABLE}.contact_id
+    expr: contact_id
     description: Count of distinct contacts

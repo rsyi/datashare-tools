@@ -10,43 +10,43 @@ table: stg_aampe__message_labels
 entities:
   - name: message
     type: foreign
-    sql: ${TABLE}.aampe_message_id
+    key: aampe_message_id
 
 dimensions:
   - name: aampe_message_id
     type: string
-    sql: ${TABLE}.aampe_message_id
+    expr: aampe_message_id
     description: Unique identifier for the message event
 
   - name: contact_id
     type: string
-    sql: ${TABLE}.contact_id
+    expr: contact_id
     description: Identifier for the contact who received the message
 
   - name: action_set_family
     type: string
-    sql: ${TABLE}.action_set_family
+    expr: action_set_family
     description: Top-level grouping of the label decision
 
   - name: action_set
     type: string
-    sql: ${TABLE}.action_set
+    expr: action_set
     description: Label category (e.g. offering, tone, value_proposition)
 
   - name: action_name
     type: string
-    sql: ${TABLE}.action_name
+    expr: action_name
     description: Specific label chosen for this decision
 
   - name: message_date
     type: date
-    sql: ${TABLE}.message_date
+    expr: message_date
     description: Date the message was sent
 
 measures:
   - name: avg_posterior_mean
-    type: avg
-    sql: ${TABLE}.posterior_mean
+    type: average
+    expr: posterior_mean
     description: >
       Average posterior mean across label decisions. This is the agent's
       estimated success rate for the label-contact pair.
@@ -56,8 +56,8 @@ measures:
     description: Total number of label decisions
 
   - name: avg_concentration
-    type: avg
-    sql: ${TABLE}.concentration
+    type: average
+    expr: concentration
     description: >
       Average concentration (alpha + beta) across label decisions.
       Higher values indicate more accumulated signal and more certain estimates.

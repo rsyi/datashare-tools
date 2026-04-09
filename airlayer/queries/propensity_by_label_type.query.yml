@@ -1,0 +1,13 @@
+name: propensity_by_label_type
+description: >
+  Average propensity and contact reach by label type and label name.
+  Surfaces which labels have the strongest signals across the contact base.
+measures:
+  - aampe_contact_propensities.avg_propensity
+  - aampe_contact_propensities.contact_count
+dimensions:
+  - aampe_contact_propensities.label_type
+  - aampe_contact_propensities.label_name
+motif: rank
+motif_params:
+  measure: aampe_contact_propensities.avg_propensity

@@ -1,0 +1,46 @@
+name: agent_performance_review
+description: >
+  Multi-step review of agent performance: monthly reward trends,
+  channel-level contribution, and anomaly detection on message volume.
+steps:
+  - name: reward_trend
+    description: Monthly reward lift trend with month-over-month growth
+    query:
+      measures:
+        - aampe_message_events.avg_reward_delta
+        - aampe_message_events.message_count
+      time_dimensions:
+        - dimension: aampe_message_events.message_date
+          granularity: month
+      filters:
+        - member: aampe_message_events.messaging_type
+          operator: equals
+          values: ["automated"]
+      motif: mom
+      motif_params:
+        measure: aampe_message_events.avg_reward_delta
+
+  - name: channel_share
+    description: Channel contribution to total automated message volume
+    query:
+      measures:
+        - aampe_message_events.message_count
+      dimensions:
+        - aampe_message_events.channel
+      filters:
+        - member: aampe_message_events.messaging_type
+          operator: equals
+          values: ["automated"]
+      motif: contribution
+
+  - name: volume_anomalies
+    description: Flag months with anomalous message volume
+    query:
+      measures:
+        - aampe_message_events.message_count
+      time_dimensions:
+        - dimension: aampe_message_events.message_date
+          granularity: month
+      motif: anomaly
+      motif_params:
+        threshold: 2

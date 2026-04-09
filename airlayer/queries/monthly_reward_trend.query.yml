@@ -1,0 +1,13 @@
+name: monthly_reward_trend
+description: >
+  Month-over-month trend in average reward lift. Identifies months
+  where agent performance improved or regressed.
+measures:
+  - aampe_message_events.avg_reward_delta
+  - aampe_message_events.message_count
+time_dimensions:
+  - dimension: aampe_message_events.message_date
+    granularity: month
+motif: mom
+motif_params:
+  measure: aampe_message_events.avg_reward_delta

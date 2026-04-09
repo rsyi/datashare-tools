@@ -1,0 +1,12 @@
+name: top_labels_by_volume
+description: >
+  Rank labels by message volume to see which label decisions are most common.
+  Uses the rank motif to surface the top labels overall.
+measures:
+  - aampe_message_labels.label_decision_count
+dimensions:
+  - aampe_message_labels.action_set
+  - aampe_message_labels.action_name
+motif: rank
+motif_params:
+  measure: aampe_message_labels.label_decision_count
